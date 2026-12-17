@@ -1,0 +1,2227 @@
+{
+  "version": "2.6.2",
+  "release_version": "1.0",
+  "released_at": "2026-11-21",
+  "summary": {
+    "title": "STRIDE - Kasus B - Berbagi Dokumen melalui Tautan Sementara",
+    "owner": "Galang, Kholifa, Afiya",
+    "description": "Pemilik berakun mengunggah dokumen lewat browser, lalu Backend Dokumen menyimpan isi file ke Object Storage dan metadata ke Database Metadata. Pemilik membuat tautan yang berlaku 24 jam sejak dibuat, dapat melihat tautan aktif, dan dapat mencabut tautan miliknya sebelum kedaluwarsa. Penerima mendapatkan tautan melalui saluran di luar aplikasi, membukanya tanpa login, dan meminta unduhan melalui backend. Backend mencatat pembuatan, pencabutan, dan penggunaan tautan. Admin organisasi meninjau metadata dan log sesuai perannya, dengan akses isi file nonaktif secara default.\n\nLingkup mencakup unggah, pembuatan dan daftar tautan aktif, pencabutan, akses dan unduh, serta audit dan peninjauan admin. Pengiriman email/pesan dan sinkronisasi perangkat berada di luar lingkup.\n\nAset utama mencakup isi dokumen, identitas pemilik dan sesi, metadata file, pengenal tautan, kedaluwarsa, status pencabutan, dan log audit.\n\nAsumsi 1. Browser mewakili tiga penggunaan pada perangkat dan konteks yang terpisah. Gambar merangkum klien pada satu proses logis.\nAsumsi 2. Pemilik dan admin menggunakan sesi akun; backend mengenali peran serta lingkup organisasi dari konteks tersebut. Mekanisme autentikasi rinci tidak dijelaskan.\nAsumsi 3. Koneksi browser ke backend dimodelkan memakai HTTPS. Pengaturan transport penyimpanan dan keamanan saat data tersimpan belum dijelaskan.\nAsumsi 4. Penyimpanan berada di zona internal dan diakses backend melalui identitas layanan terbatas. Topologi fisik, protokol internal, dan detail izin tidak ditentukan dalam narasi.\n\nRisiko = kemungkinan × dampak (masing-masing 1–3). Ambang skor 1–2 Rendah, 3–4 Sedang, 6–9 Tinggi. Penilaian bersifat skenario dan mitigasi masih usulan.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [
+      {
+        "name": "Galang Herjuno Mulya"
+      },
+      {
+        "name": "Kholifa Ayu Lestari"
+      },
+      {
+        "name": "Afiya Nadifa Febianti"
+      }
+    ],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "DFD Sistem Berbagi Dokumen",
+        "diagramType": "STRIDE",
+        "placeholder": "Deskripsi diagram STRIDE baru",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.6.2",
+        "cells": [
+          {
+            "position": {
+              "x": 32,
+              "y": 55
+            },
+            "size": {
+              "width": 610,
+              "height": 512
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "e3aa5499-81d1-4f3e-b139-6512932e0988",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Batas klien / jaringan publik",
+              "description": "Perangkat pemilik, penerima, dan admin berada di sisi klien. Sesi pengguna dan tautan diperiksa saat permintaan memasuki layanan.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "crossingFlows": [
+                "b07abac9-a51a-480c-8444-7f375055de94",
+                "06d73b18-fb46-4842-a696-36e6e3261f06"
+              ],
+              "containedElements": [
+                "5a9753f9-a77d-4cfc-a857-26c55b6b52f6",
+                "0477ded6-a052-47cc-838b-0b11820dd3c5",
+                "169ec544-e46e-4f29-bb04-ec4ad3c0d1f1",
+                "5c3849b4-0d01-5c99-b75b-655ed797654e"
+              ]
+            },
+            "attrs": {
+              "label": {
+                "text": "Batas klien / jaringan publik",
+                "refX": 15,
+                "refY": 17,
+                "textAnchor": "start"
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 741,
+              "y": 55
+            },
+            "size": {
+              "width": 234,
+              "height": 512
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "8b7a8f58-d884-4f7e-b059-55a967a7fd24",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Batas layanan backend",
+              "description": "Backend memvalidasi akses, memproses unduhan, dan memisahkan hak pemilik, penerima, serta admin.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "crossingFlows": [
+                "b07abac9-a51a-480c-8444-7f375055de94",
+                "06d73b18-fb46-4842-a696-36e6e3261f06",
+                "7eaec5d8-0c06-41dd-9f82-b057173b0569",
+                "4ceff7d2-bc7d-5c5c-87ac-51062ca596a0",
+                "4172cecd-ebb8-4396-a1fb-6d401e7de886",
+                "61df5ad3-8b1f-50c0-8020-2fb69e5bc056"
+              ],
+              "containedElements": [
+                "85bb834e-ac3b-4d90-9815-7f45d5604ba0"
+              ]
+            },
+            "attrs": {
+              "label": {
+                "text": "Batas layanan backend",
+                "refX": 15,
+                "refY": 17,
+                "textAnchor": "start"
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 1084,
+              "y": 55
+            },
+            "size": {
+              "width": 280,
+              "height": 512
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "963833ad-625e-4947-a520-c71bdd4e18f2",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Batas penyimpanan",
+              "description": "Zona logis Database Metadata dan Object Storage. Akses dari klien dimediasi Backend Dokumen.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "crossingFlows": [
+                "7eaec5d8-0c06-41dd-9f82-b057173b0569",
+                "4ceff7d2-bc7d-5c5c-87ac-51062ca596a0",
+                "4172cecd-ebb8-4396-a1fb-6d401e7de886",
+                "61df5ad3-8b1f-50c0-8020-2fb69e5bc056"
+              ],
+              "containedElements": [
+                "4202497c-7db5-4c74-aee1-4a95b01b500e",
+                "d1f53c5e-c2e0-4428-ad80-a8bbc9cdd424"
+              ]
+            },
+            "attrs": {
+              "label": {
+                "text": "Batas penyimpanan",
+                "refX": 15,
+                "refY": 17,
+                "textAnchor": "start"
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 56,
+              "y": 121
+            },
+            "size": {
+              "width": 142,
+              "height": 68
+            },
+            "attrs": {
+              "text": {
+                "text": "Pemilik\nDokumen"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "fixed": {
+                  "position": "absolute",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "5c88bad2-10ea-4afa-94c8-214c4094138c"
+                },
+                {
+                  "group": "right",
+                  "id": "e7cc9818-8777-4c2e-857c-af80652d3b1d"
+                },
+                {
+                  "group": "bottom",
+                  "id": "8e0b31ec-273f-4e41-adc8-369af973c3c9"
+                },
+                {
+                  "group": "left",
+                  "id": "463396f0-6342-4358-b0a0-0228e01c8057"
+                },
+                {
+                  "group": "fixed",
+                  "id": "e6b653f0-7229-5310-a15c-31a8f6e642b0",
+                  "args": {
+                    "x": 142,
+                    "y": 15
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "2f059d6e-4f97-569e-a026-a0936c7fbefd",
+                  "args": {
+                    "x": 142,
+                    "y": 51
+                  }
+                }
+              ]
+            },
+            "id": "5a9753f9-a77d-4cfc-a857-26c55b6b52f6",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Pemilik Dokumen",
+              "description": "Pengguna berakun yang mengunggah file, membuat tautan 24 jam, melihat tautan aktif, dan mencabut tautan miliknya.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "providesAuthentication": false,
+              "threats": [
+                {
+                  "id": "ca99c0d7-879f-4332-9269-934bd199f5e0",
+                  "title": "Penyalahgunaan Akun Pemilik Dokumen",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "Penyerang menggunakan kredensial pemilik dokumen yang dicuri untuk menyamar sebagai pemilik dan mengakses fungsi pengelolaan dokumen, seperti mengunggah dokumen, membuat tautan berbagi, atau mencabut tautan. Hal ini dapat menyebabkan dokumen dibagikan kepada pihak yang tidak berwenang atau tautan sah dicabut oleh penyerang.\n\nAliran terkait F01, F07.\nRisiko 2 (kemungkinan) × 3 (dampak) = 6 (Tinggi). Penyalahgunaan akun masuk akal bila autentikasi atau sesi lemah. Pengambilalihan memberi kendali atas dokumen dan tautan pemilik.",
+                  "mitigation": "Menerapkan autentikasi multifaktor (MFA), kebijakan kata sandi yang kuat, pembatasan percobaan login, pengelolaan sesi yang aman, serta notifikasi ketika terdapat aktivitas login mencurigakan.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1,
+                  "score": "6"
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 1,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 56,
+              "y": 284
+            },
+            "size": {
+              "width": 142,
+              "height": 68
+            },
+            "attrs": {
+              "text": {
+                "text": "Penerima\nEksternal"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 3,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "fixed": {
+                  "position": "absolute",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "5c88bad2-10ea-4afa-94c8-214c4094138c"
+                },
+                {
+                  "group": "right",
+                  "id": "e7cc9818-8777-4c2e-857c-af80652d3b1d"
+                },
+                {
+                  "group": "bottom",
+                  "id": "8e0b31ec-273f-4e41-adc8-369af973c3c9"
+                },
+                {
+                  "group": "left",
+                  "id": "463396f0-6342-4358-b0a0-0228e01c8057"
+                },
+                {
+                  "group": "fixed",
+                  "id": "8bf81793-30bd-533e-a6fd-ced3d51e020f",
+                  "args": {
+                    "x": 142,
+                    "y": 15
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "b4f30e06-2ff8-5cf7-97b4-80080b1ebcbc",
+                  "args": {
+                    "x": 142,
+                    "y": 51
+                  }
+                }
+              ]
+            },
+            "id": "0477ded6-a052-47cc-838b-0b11820dd3c5",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Penerima Eksternal",
+              "description": "Membuka tautan berbagi dan meminta unduhan lewat browser tanpa login. Kepemilikan tautan yang masih valid memberi akses unduh ke file yang dibagikan.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "providesAuthentication": false,
+              "threats": [
+                {
+                  "id": "b3abcf38-cdbb-490a-a6b4-98b948dbedff",
+                  "title": "Dokumen terbuka saat tautan jatuh ke pihak lain",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Jika tautan yang masih aktif diteruskan ke pihak yang tidak dimaksud atau tersalin ke riwayat atau log, pihak tersebut dapat memakainya untuk meminta unduhan. Penerima tidak perlu login, sehingga backend tidak bisa mengandalkan identitas penerima untuk membatasi penggunaan tautan.\n\nAliran terkait F03–F04, F07–F08.\nRisiko 3 (kemungkinan) × 3 (dampak) = 9 (Tinggi). Tautan dapat diteruskan atau tersimpan selama penggunaan biasa. Pihak yang mendapat tautan sah dapat membaca isi dokumen selama aksesnya masih berlaku.",
+                  "mitigation": "Gunakan token acak berentropi tinggi dan batasi cakupannya satu dokumen. Periksa masa berlaku dan status pencabutan pada permintaan akses maupun unduh. Hilangkan token mentah dari log, cegah pengiriman URL ke pihak ketiga melalui kebijakan referrer, dan terapkan kebijakan cache yang sesuai untuk respons sensitif.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 8,
+                  "score": "9"
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 1,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 56,
+              "y": 447
+            },
+            "size": {
+              "width": 142,
+              "height": 68
+            },
+            "attrs": {
+              "text": {
+                "text": "Admin\nOrganisasi"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "fixed": {
+                  "position": "absolute",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "5c88bad2-10ea-4afa-94c8-214c4094138c"
+                },
+                {
+                  "group": "right",
+                  "id": "e7cc9818-8777-4c2e-857c-af80652d3b1d"
+                },
+                {
+                  "group": "bottom",
+                  "id": "8e0b31ec-273f-4e41-adc8-369af973c3c9"
+                },
+                {
+                  "group": "left",
+                  "id": "463396f0-6342-4358-b0a0-0228e01c8057"
+                },
+                {
+                  "group": "fixed",
+                  "id": "8777b9f8-b061-56bf-86f9-c9f4d11963c3",
+                  "args": {
+                    "x": 142,
+                    "y": 15
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "f0fe23ec-da25-50bb-9253-204f81b8e8a1",
+                  "args": {
+                    "x": 142,
+                    "y": 51
+                  }
+                }
+              ]
+            },
+            "id": "169ec544-e46e-4f29-bb04-ec4ad3c0d1f1",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Admin Organisasi",
+              "description": "Meninjau metadata dokumen serta log audit melalui Backend Dokumen sesuai peran dan lingkup organisasinya. Peran admin tidak memberi akses ke isi file secara default.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "providesAuthentication": false,
+              "threats": [
+                {
+                  "id": "01a9f3ee-327f-5e10-a489-9f2bac812dff",
+                  "title": "Peran admin memperoleh izin unduh melebihi mandat",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 12,
+                  "score": "6",
+                  "mitigation": "Pisahkan izin peninjauan metadata dan log dari izin membaca isi dokumen. Gunakan daftar kolom yang boleh dikembalikan pada respons admin, hindari URL objek atau token mentah, dan uji bahwa peran admin saja tidak bisa mengunduh file.",
+                  "description": "Jika otorisasi menyamakan izin meninjau metadata dengan izin membaca file, akun admin dapat menerima isi file pada fungsi yang seharusnya hanya menyajikan metadata dan log. Dampaknya adalah pelanggaran kerahasiaan dokumen.\n\nAliran terkait F05–F08, F11–F12.\nRisiko 2 (kemungkinan) × 3 (dampak) = 6 (Tinggi). Admin memang punya akses metadata dan log, sehingga aturan yang terlalu luas dapat secara tidak sengaja memberi akses isi file."
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 1
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 419,
+              "y": 236
+            },
+            "size": {
+              "width": 164,
+              "height": 164
+            },
+            "attrs": {
+              "text": {
+                "text": "Browser"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 6,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "fixed": {
+                  "position": "absolute",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "3a51102b-1b22-5aea-8863-24e8eb8e78fd"
+                },
+                {
+                  "group": "right",
+                  "id": "ffe52593-7922-5c84-960b-0f0ea7853016"
+                },
+                {
+                  "group": "bottom",
+                  "id": "f0fe78a6-ed38-5328-863a-fff525d63ffc"
+                },
+                {
+                  "group": "left",
+                  "id": "aab4442f-ab07-5fdb-8dad-a4c99f420ab0"
+                },
+                {
+                  "group": "fixed",
+                  "id": "359125a5-89ef-510f-958e-8200c71684eb",
+                  "args": {
+                    "x": 35,
+                    "y": 15
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "6e94ba5e-47d0-5dd8-980f-64294a07e3b7",
+                  "args": {
+                    "x": 14,
+                    "y": 36
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "fc342083-0a92-503c-9d4b-e54467e2c62e",
+                  "args": {
+                    "x": 2,
+                    "y": 64
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "b6ce4ee0-faa0-5d58-93dd-6df38f4e652d",
+                  "args": {
+                    "x": 2,
+                    "y": 98
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "9ac4931c-2230-5163-bd5e-e2a14eed3861",
+                  "args": {
+                    "x": 15,
+                    "y": 129
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "96fae327-ab99-56c9-b603-ec2d5b52d257",
+                  "args": {
+                    "x": 43,
+                    "y": 154
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "b3283c3f-d9c8-5ed6-8b59-85517cfe0226",
+                  "args": {
+                    "x": 162,
+                    "y": 64
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "616a4ef2-bcbd-5008-bb8b-a59cb49f0638",
+                  "args": {
+                    "x": 162,
+                    "y": 99
+                  }
+                }
+              ]
+            },
+            "id": "5c3849b4-0d01-5c99-b75b-655ed797654e",
+            "data": {
+              "type": "tm.Process",
+              "name": "Browser",
+              "description": "Representasi logis browser yang digunakan pemilik, penerima, dan admin pada perangkat dan konteks masing-masing (Asumsi 1). Meneruskan permintaan web dan menampilkan respons sesuai peran.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "Klien di perangkat pengguna",
+              "threats": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 787,
+              "y": 242
+            },
+            "size": {
+              "width": 148,
+              "height": 152
+            },
+            "attrs": {
+              "text": {
+                "text": "Backend\nDokumen"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 1,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "fixed": {
+                  "position": "absolute",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "5dcb5e59-959e-4ce4-b62a-f5ccd0e905b3"
+                },
+                {
+                  "group": "right",
+                  "id": "55238f53-4013-4fc7-8f88-19f303b0e06e"
+                },
+                {
+                  "group": "bottom",
+                  "id": "0909af6b-a4e0-4b8b-b0c5-26c2bf773d07"
+                },
+                {
+                  "group": "left",
+                  "id": "dcdf8339-3bdf-4b7b-ac1c-376732e77cd5"
+                },
+                {
+                  "group": "fixed",
+                  "id": "6dec5b41-0cbd-5d60-b9ee-a8fcfdbf42ad",
+                  "args": {
+                    "x": 2,
+                    "y": 58
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "698dba67-6167-5522-b18b-ca2a848ed75a",
+                  "args": {
+                    "x": 2,
+                    "y": 93
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "bedea0a5-7022-5edb-8885-089cc2905d30",
+                  "args": {
+                    "x": 142,
+                    "y": 49
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "5c104861-4a4a-56fb-a035-2768350b24c8",
+                  "args": {
+                    "x": 148,
+                    "y": 70
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "1657ad88-5968-54c3-81f5-975e6053d176",
+                  "args": {
+                    "x": 148,
+                    "y": 84
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "21bb9e98-0ca5-5eb8-ac5d-ca60b2ecd6b6",
+                  "args": {
+                    "x": 142,
+                    "y": 108
+                  }
+                }
+              ]
+            },
+            "id": "85bb834e-ac3b-4d90-9815-7f45d5604ba0",
+            "data": {
+              "type": "tm.Process",
+              "name": "Backend Dokumen",
+              "description": "Memeriksa sesi, peran, dan kepemilikan. Memvalidasi tautan pada permintaan akses dan unduh, termasuk batas 24 jam dan status pencabutan; mencatat pembuatan, pencabutan, dan penggunaan tautan. Menyediakan tampilan admin berisi metadata dan log saja.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "Layanan aplikasi dengan akses terbatas ke database dan Object Storage (Asumsi 4).",
+              "threats": [
+                {
+                  "id": "e48e86b8-0317-428f-8a86-9e29c7f8b697",
+                  "title": "Bukti audit aktivitas tautan tidak memadai",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "Backend sudah mencatat pembuatan, pencabutan, dan penggunaan tautan. Jika entri tertentu kehilangan cap waktu, hasil, atau korelasi permintaan, atau bisa diubah tanpa jejak, organisasi sulit membuktikan tindakan pemilik dan menelusuri penggunaan tautan. Untuk penerima tanpa login, peristiwa audit hanya membuktikan penggunaan tautan, tanpa memastikan identitas orangnya.\n\nAliran terkait F09–F10, F05–F06.\nRisiko 2 (kemungkinan) × 2 (dampak) = 4 (Sedang). Sistem sudah mencatat aktivitas tautan. Jika rincian atau perlindungan log kurang, investigasi sebagian aktivitas akan terhambat.",
+                  "mitigation": "Catat waktu, jenis aksi, hasil, ID permintaan, identitas akun bila tersedia, serta pengenal tautan yang tidak bisa dipakai untuk mengunduh. Batasi hak perubahan dan penghapusan log, gunakan penyimpanan append-only atau deteksi manipulasi, dan tinjau kelengkapan log secara berkala.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 4,
+                  "score": "4"
+                },
+                {
+                  "id": "c6975fb9-92b7-4f69-bcfd-16d1de21f957",
+                  "title": "Gangguan Layanan akibat Permintaan Berlebihan",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Denial of service",
+                  "description": "Penyerang mengirimkan permintaan upload atau download dokumen secara berlebihan ke Backend Dokumen sehingga sumber daya server menjadi terbebani. Kondisi ini dapat menyebabkan layanan menjadi lambat atau tidak dapat digunakan oleh pengguna yang sah.\n\nAliran terkait F07–F08, F11–F12.\nRisiko 2 (kemungkinan) × 3 (dampak) = 6 (Tinggi). Volume atau ukuran data berlebih masuk akal pada layanan web. Jika kapasitas bersama habis, fungsi unggah dan unduh bisa terhenti.",
+                  "mitigation": "Menerapkan pembatasan jumlah permintaan (rate limiting), membatasi ukuran file upload dan download, memantau aktivitas server, serta menerapkan mekanisme perlindungan terhadap permintaan berlebihan agar layanan tetap tersedia.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 9,
+                  "score": "6"
+                },
+                {
+                  "id": "e2a07009-2130-4a49-95e3-6d490a2dcd01",
+                  "title": "Penyalahgunaan Hak Akses Pengguna",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Pengguna biasa atau penerima eksternal dapat memanfaatkan kelemahan pemeriksaan hak akses pada Backend Dokumen untuk mengakses fungsi yang seharusnya hanya dapat dilakukan oleh pemilik dokumen atau administrator. Hal ini dapat memungkinkan pengguna melihat metadata dokumen, mengubah tautan berbagi, atau mengakses fitur administrasi tanpa izin.\n\nAliran terkait F01, F03, F05, F07.\nRisiko 2 (kemungkinan) × 3 (dampak) = 6 (Tinggi). Kesalahan otorisasi masuk akal ketika fungsi publik dan fungsi berprivilege berbagi backend. Fungsi yang salah terbuka dapat memengaruhi dokumen atau organisasi lain.",
+                  "mitigation": "Periksa peran dan kepemilikan objek pada setiap aksi pemilik; periksa peran serta lingkup organisasi untuk metadata dan log admin. Batasi tautan publik pada satu dokumen yang dibagikan. Terapkan penolakan sebagai bawaan untuk peran atau aksi yang tidak diizinkan.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 10,
+                  "score": "6"
+                },
+                {
+                  "id": "d7c45273-7976-5e39-93db-5bbc7b0199f1",
+                  "title": "Otorisasi unduh tetap berlaku setelah tautan dicabut atau kedaluwarsa",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 13,
+                  "score": "6",
+                  "mitigation": "Periksa masa berlaku dan status pencabutan dari sumber otoritatif pada permintaan unduh, sebelum membaca objek. Atur invalidasi saat tautan dicabut dan gunakan kebijakan cache yang sesuai untuk hasil akses serta unduhan. Uji penolakan untuk permintaan baru setelah pencabutan dan setelah kedaluwarsa.",
+                  "description": "Jika backend menggunakan kembali hasil validasi saat halaman opsi unduh dibuka tanpa memeriksa kondisi saat permintaan unduh, tautan yang kemudian dicabut atau melewati 24 jam bisa tetap memberi akses unduh pada permintaan baru.\n\nAliran terkait F03–F04, F07–F12.\nRisiko 2 (kemungkinan) × 3 (dampak) = 6 (Tinggi). Akses dan unduh adalah permintaan berbeda. Penggunaan keputusan akses yang sudah usang dapat membuka dokumen setelah izin berakhir."
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 1,
+                "informationDisclosure": 0,
+                "denialOfService": 1,
+                "elevationOfPrivilege": 2
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 1170,
+              "y": 171
+            },
+            "size": {
+              "width": 170,
+              "height": 72
+            },
+            "attrs": {
+              "text": {
+                "text": "Database Metadata"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 4,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "fixed": {
+                  "position": "absolute",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "ab4a97ee-2dd1-4caa-9dc1-deb8a8efe7f2"
+                },
+                {
+                  "group": "right",
+                  "id": "8153a3ad-d405-4802-8d03-7bfae08e748f"
+                },
+                {
+                  "group": "bottom",
+                  "id": "2ba389d7-143e-4faa-ba16-d8beac79f01b"
+                },
+                {
+                  "group": "left",
+                  "id": "e220382b-0a22-4483-91f8-af8aad49eb00"
+                },
+                {
+                  "group": "fixed",
+                  "id": "f2f800b8-6101-5d51-98e9-428cfa37c424",
+                  "args": {
+                    "x": 0,
+                    "y": 17
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "06ffb7f9-9aad-5cf9-9617-e91052e90350",
+                  "args": {
+                    "x": 0,
+                    "y": 53
+                  }
+                }
+              ]
+            },
+            "id": "4202497c-7db5-4c74-aee1-4a95b01b500e",
+            "data": {
+              "type": "tm.Store",
+              "name": "Database Metadata",
+              "description": "Menyimpan identitas pemilik, nama dan tipe file, waktu unggah, referensi objek, identitas tautan, kedaluwarsa, status pencabutan, dan log pembuatan, pencabutan, serta penggunaan tautan.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isALog": true,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threats": [
+                {
+                  "id": "95acfed9-15ed-4e79-944a-85c189bd8e8d",
+                  "title": "Manipulasi Metadata atau Status Tautan",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Penyerang memanipulasi metadata dokumen atau informasi tautan berbagi, seperti mengubah masa berlaku tautan, status pencabutan, atau identitas dokumen. Manipulasi ini dapat menyebabkan tautan yang seharusnya tidak aktif menjadi aktif kembali atau dokumen diakses oleh pihak yang tidak berwenang.\n\nAliran terkait F09–F10.\nRisiko 2 (kemungkinan) × 3 (dampak) = 6 (Tinggi). Perubahan memerlukan jalur tulis yang salah konfigurasi atau izin berlebih. Perubahan status atau referensi dapat membuka dokumen kepada pihak lain.",
+                  "mitigation": "Batasi izin tulis Database Metadata pada identitas layanan yang sesuai. Validasi kepemilikan dan transisi status tautan di backend. Terapkan aturan integritas dan transaksi pada perubahan status, serta catat perubahan sensitif.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 3,
+                  "score": "6"
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 1,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 1170,
+              "y": 394
+            },
+            "size": {
+              "width": 170,
+              "height": 72
+            },
+            "attrs": {
+              "text": {
+                "text": "Object Storage"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 6,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "fixed": {
+                  "position": "absolute",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "ab4a97ee-2dd1-4caa-9dc1-deb8a8efe7f2"
+                },
+                {
+                  "group": "right",
+                  "id": "8153a3ad-d405-4802-8d03-7bfae08e748f"
+                },
+                {
+                  "group": "bottom",
+                  "id": "2ba389d7-143e-4faa-ba16-d8beac79f01b"
+                },
+                {
+                  "group": "left",
+                  "id": "e220382b-0a22-4483-91f8-af8aad49eb00"
+                },
+                {
+                  "group": "fixed",
+                  "id": "abb94779-042e-5966-8edf-8e2a08d870c4",
+                  "args": {
+                    "x": 0,
+                    "y": 18
+                  }
+                },
+                {
+                  "group": "fixed",
+                  "id": "884939b7-bf81-5f9d-8edc-f62ef8513a76",
+                  "args": {
+                    "x": 0,
+                    "y": 54
+                  }
+                }
+              ]
+            },
+            "id": "d1f53c5e-c2e0-4428-ad80-a8bbc9cdd424",
+            "data": {
+              "type": "tm.Store",
+              "name": "Object Storage",
+              "description": "Menyimpan isi file. Backend menyimpan dan membaca objek untuk memenuhi permintaan yang sudah divalidasi.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isALog": false,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threats": [
+                {
+                  "id": "bea48f11-bae3-4ee1-b784-68690fca8c10",
+                  "title": "Isi dokumen diganti tanpa izin di Object Storage",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Penyerang dapat memanipulasi, mengganti, atau mengubah isi dokumen yang tersimpan di Object Storage tanpa izin. Hal ini dapat menyebabkan dokumen yang diunduh oleh penerima berbeda dari dokumen asli yang diunggah pemilik, sehingga integritas dan keaslian dokumen tidak terjamin.\n\nAliran terkait F11–F12.\nRisiko 2 (kemungkinan) × 3 (dampak) = 6 (Tinggi). Penggantian file memerlukan jalur tulis yang dapat disalahgunakan. Dokumen yang berubah dapat diunduh sebagai file yang dipercaya penerima.",
+                  "mitigation": "Batasi izin tulis ke identitas Backend Dokumen yang diperlukan. Simpan checksum atau rujukan versi tepercaya bersama metadata, verifikasi integritas saat pengambilan menurut kebutuhan, dan catat perubahan objek.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 11,
+                  "score": "6"
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 1,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F01 Unggah dan kelola tautan",
+              "description": "File dan perintah membuat, melihat daftar aktif, atau mencabut tautan milik pemilik.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F01 Unggah dan kelola tautan"
+            ],
+            "id": "3abf7b13-7da4-5708-a058-800aba5baa42",
+            "source": {
+              "cell": "5a9753f9-a77d-4cfc-a857-26c55b6b52f6",
+              "port": "e6b653f0-7229-5310-a15c-31a8f6e642b0"
+            },
+            "target": {
+              "cell": "5c3849b4-0d01-5c99-b75b-655ed797654e",
+              "port": "359125a5-89ef-510f-958e-8200c71684eb"
+            },
+            "vertices": [
+              {
+                "x": 355,
+                "y": 136
+              },
+              {
+                "x": 394,
+                "y": 251
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F02 Status dan tautan pemilik",
+              "description": "Hasil unggah, tautan 24 jam, daftar aktif, dan status pencabutan.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F02 Status dan tautan pemilik"
+            ],
+            "id": "361b91df-c847-5254-8cb0-8a1e34d2d408",
+            "source": {
+              "cell": "5c3849b4-0d01-5c99-b75b-655ed797654e",
+              "port": "6e94ba5e-47d0-5dd8-980f-64294a07e3b7"
+            },
+            "target": {
+              "cell": "5a9753f9-a77d-4cfc-a857-26c55b6b52f6",
+              "port": "2f059d6e-4f97-569e-a026-a0936c7fbefd"
+            },
+            "vertices": [
+              {
+                "x": 374,
+                "y": 272
+              },
+              {
+                "x": 339,
+                "y": 172
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F03 Buka tautan / unduh",
+              "description": "Identitas tautan dan permintaan akses atau unduh tanpa login.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F03 Buka tautan / unduh"
+            ],
+            "id": "cc2eb43b-9606-4ac2-aa43-5d9e7bd60aea",
+            "source": {
+              "cell": "0477ded6-a052-47cc-838b-0b11820dd3c5",
+              "port": "8bf81793-30bd-533e-a6fd-ced3d51e020f"
+            },
+            "target": {
+              "cell": "5c3849b4-0d01-5c99-b75b-655ed797654e",
+              "port": "fc342083-0a92-503c-9d4b-e54467e2c62e"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F04 Opsi unduh dan file",
+              "description": "Opsi unduh, isi file setelah validasi, atau penolakan akses.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F04 Opsi unduh dan file"
+            ],
+            "id": "6723037f-ab9b-48c4-ab2c-8b4d0b9483a4",
+            "source": {
+              "cell": "5c3849b4-0d01-5c99-b75b-655ed797654e",
+              "port": "b6ce4ee0-faa0-5d58-93dd-6df38f4e652d"
+            },
+            "target": {
+              "cell": "0477ded6-a052-47cc-838b-0b11820dd3c5",
+              "port": "b4f30e06-2ff8-5cf7-97b4-80080b1ebcbc"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F05 Minta metadata dan log",
+              "description": "Filter peninjauan metadata dokumen serta audit log organisasi.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F05 Minta metadata dan log"
+            ],
+            "id": "bebdc9b5-ec12-53d0-85fe-3d3c266b47b6",
+            "source": {
+              "cell": "169ec544-e46e-4f29-bb04-ec4ad3c0d1f1",
+              "port": "8777b9f8-b061-56bf-86f9-c9f4d11963c3"
+            },
+            "target": {
+              "cell": "5c3849b4-0d01-5c99-b75b-655ed797654e",
+              "port": "9ac4931c-2230-5163-bd5e-e2a14eed3861"
+            },
+            "vertices": [
+              {
+                "x": 339,
+                "y": 462
+              },
+              {
+                "x": 374,
+                "y": 365
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F06 Metadata dan log admin",
+              "description": "Tampilan metadata dan log sesuai peran, atau penolakan akses. Isi file tidak dikirim untuk peninjauan admin.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F06 Metadata dan log admin"
+            ],
+            "id": "5c79f53d-b7f6-4853-859e-991610d85df6",
+            "source": {
+              "cell": "5c3849b4-0d01-5c99-b75b-655ed797654e",
+              "port": "96fae327-ab99-56c9-b603-ec2d5b52d257"
+            },
+            "target": {
+              "cell": "169ec544-e46e-4f29-bb04-ec4ad3c0d1f1",
+              "port": "f0fe23ec-da25-50bb-9253-204f81b8e8a1"
+            },
+            "vertices": [
+              {
+                "x": 394,
+                "y": 390
+              },
+              {
+                "x": 355,
+                "y": 498
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F07 Permintaan web",
+              "description": "Pemilik: sesi, file, serta perintah kelola tautan. Penerima: identitas tautan, permintaan akses/unduh tanpa sesi login. Admin: sesi dan kueri metadata/log.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS (Asumsi 3)",
+              "threats": [],
+              "trustBoundaryIds": [
+                "e3aa5499-81d1-4f3e-b139-6512932e0988",
+                "8b7a8f58-d884-4f7e-b059-55a967a7fd24"
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F07 Permintaan web"
+            ],
+            "id": "b07abac9-a51a-480c-8444-7f375055de94",
+            "source": {
+              "cell": "5c3849b4-0d01-5c99-b75b-655ed797654e",
+              "port": "b3283c3f-d9c8-5ed6-8b59-85517cfe0226"
+            },
+            "target": {
+              "cell": "85bb834e-ac3b-4d90-9815-7f45d5604ba0",
+              "port": "6dec5b41-0cbd-5d60-b9ee-a8fcfdbf42ad"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F08 Respons web",
+              "description": "Pemilik: status unggah, tautan, daftar aktif, status pencabutan. Penerima: opsi unduh, file, atau penolakan. Admin: metadata dan log sesuai otorisasi.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS (Asumsi 3)",
+              "threats": [],
+              "trustBoundaryIds": [
+                "e3aa5499-81d1-4f3e-b139-6512932e0988",
+                "8b7a8f58-d884-4f7e-b059-55a967a7fd24"
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F08 Respons web"
+            ],
+            "id": "06d73b18-fb46-4842-a696-36e6e3261f06",
+            "source": {
+              "cell": "85bb834e-ac3b-4d90-9815-7f45d5604ba0",
+              "port": "698dba67-6167-5522-b18b-ca2a848ed75a"
+            },
+            "target": {
+              "cell": "5c3849b4-0d01-5c99-b75b-655ed797654e",
+              "port": "616a4ef2-bcbd-5008-bb8b-a59cb49f0638"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F09 Tulis / kueri metadata",
+              "description": "Metadata dan referensi objek; pembuatan, pencarian, pembaruan status tautan; append audit dan kueri metadata serta log.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [
+                "8b7a8f58-d884-4f7e-b059-55a967a7fd24",
+                "963833ad-625e-4947-a520-c71bdd4e18f2"
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F09 Tulis / kueri metadata"
+            ],
+            "id": "7eaec5d8-0c06-41dd-9f82-b057173b0569",
+            "source": {
+              "cell": "85bb834e-ac3b-4d90-9815-7f45d5604ba0",
+              "port": "bedea0a5-7022-5edb-8885-089cc2905d30"
+            },
+            "target": {
+              "cell": "4202497c-7db5-4c74-aee1-4a95b01b500e",
+              "port": "f2f800b8-6101-5d51-98e9-428cfa37c424"
+            },
+            "vertices": [
+              {
+                "x": 970,
+                "y": 291
+              },
+              {
+                "x": 1005,
+                "y": 188
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F10 Status tautan dan log",
+              "description": "Hasil pembacaan metadata, pemilik dan referensi objek, kedaluwarsa, status pencabutan, audit log, dan hasil penulisan.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [
+                "8b7a8f58-d884-4f7e-b059-55a967a7fd24",
+                "963833ad-625e-4947-a520-c71bdd4e18f2"
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F10 Status tautan dan log"
+            ],
+            "id": "4ceff7d2-bc7d-5c5c-87ac-51062ca596a0",
+            "source": {
+              "cell": "4202497c-7db5-4c74-aee1-4a95b01b500e",
+              "port": "06ffb7f9-9aad-5cf9-9617-e91052e90350"
+            },
+            "target": {
+              "cell": "85bb834e-ac3b-4d90-9815-7f45d5604ba0",
+              "port": "5c104861-4a4a-56fb-a035-2768350b24c8"
+            },
+            "vertices": [
+              {
+                "x": 1035,
+                "y": 224
+              },
+              {
+                "x": 1005,
+                "y": 312
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F11 Simpan / minta file",
+              "description": "Isi file saat unggah dan referensi objek pada operasi simpan atau baca. Pembacaan untuk unduhan dilakukan setelah validasi tautan.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [
+                "8b7a8f58-d884-4f7e-b059-55a967a7fd24",
+                "963833ad-625e-4947-a520-c71bdd4e18f2"
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F11 Simpan / minta file"
+            ],
+            "id": "4172cecd-ebb8-4396-a1fb-6d401e7de886",
+            "source": {
+              "cell": "85bb834e-ac3b-4d90-9815-7f45d5604ba0",
+              "port": "1657ad88-5968-54c3-81f5-975e6053d176"
+            },
+            "target": {
+              "cell": "d1f53c5e-c2e0-4428-ad80-a8bbc9cdd424",
+              "port": "abb94779-042e-5966-8edf-8e2a08d870c4"
+            },
+            "vertices": [
+              {
+                "x": 1005,
+                "y": 326
+              },
+              {
+                "x": 1035,
+                "y": 412
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F12 File atau status simpan",
+              "description": "Isi file yang dibaca Backend Dokumen atau hasil operasi simpan. Backend menyampaikan file ke penerima yang lolos validasi.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": [
+                "8b7a8f58-d884-4f7e-b059-55a967a7fd24",
+                "963833ad-625e-4947-a520-c71bdd4e18f2"
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "labels": [
+              "F12 File atau status simpan"
+            ],
+            "id": "61df5ad3-8b1f-50c0-8020-2fb69e5bc056",
+            "source": {
+              "cell": "d1f53c5e-c2e0-4428-ad80-a8bbc9cdd424",
+              "port": "884939b7-bf81-5f9d-8edc-f62ef8513a76"
+            },
+            "target": {
+              "cell": "85bb834e-ac3b-4d90-9815-7f45d5604ba0",
+              "port": "21bb9e98-0ca5-5eb8-ac5d-ca60b2ecd6b6"
+            },
+            "vertices": [
+              {
+                "x": 1006,
+                "y": 448
+              },
+              {
+                "x": 972,
+                "y": 350
+              }
+            ]
+          }
+        ],
+        "description": "DFD Kasus B memperlihatkan perangkat pengguna, Backend Dokumen, dan penyimpanan. Panah F01–F12 menunjukkan data sesuai arah. Akses admin melalui backend mencakup metadata dan audit log; isi file diteruskan pada unduhan yang lolos validasi tautan."
+      }
+    ],
+    "diagramTop": 2,
+    "reviewer": "Kharisma Monika Dian Pertiwi, S.Kom., M.Kom. (KMP)",
+    "threatTop": 13
+  }
+}
